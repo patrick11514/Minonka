@@ -145,7 +145,7 @@ export const getHighestRank = async (
 
     ranks.data.sort((a, b) => new Rank(b).getTotalLp() - new Rank(a).getTotalLp());
 
-    return ranks.data[0];
+    return ranks.data.at(0);
 };
 
 export const formatNumbersWithSuffix = (number: number) => {

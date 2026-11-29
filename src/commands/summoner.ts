@@ -145,7 +145,7 @@ export default class Summoner extends AccountCommand {
             challenges: challenges.data.preferences.challengeIds ?? [],
             userChallenges: challenges.data.challenges,
             locale: interaction.locale,
-            highestRank: new Rank(highestRank).toRust()
+            highestRank: highestRank ? new Rank(highestRank).toRust() : null
         } satisfies SummonerTaskInput;
 
         const header = `<@${interaction.user.id}> ${account.data.gameName}#${account.data.tagLine} (${lang.regions[region] ?? region}):\n`;
