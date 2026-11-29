@@ -255,7 +255,7 @@ export default class Clash extends Command {
                         throw new Error(formatErrorResponse(lang, masteries));
                     }
 
-                    const rankData = new Rank(rank).toRust();
+                    const rankData = rank ? new Rank(rank).toRust() : null;
 
                     return {
                         puuid: player.puuid,
@@ -263,12 +263,15 @@ export default class Clash extends Command {
                         role: player.role,
                         profileIconId: summoner.data.profileIconId,
                         level: summoner.data.summonerLevel,
-                        highestRank: {
-                            ...rankData,
-                            queueType: rank.queueType,
-                            wins: rank.wins,
-                            losses: rank.losses
-                        },
+                        highestRank:
+                            rank && rankData
+                                ? {
+                                      ...rankData,
+                                      queueType: rank.queueType,
+                                      wins: rank.wins,
+                                      losses: rank.losses
+                                  }
+                                : null,
                         gameName: account.data.gameName,
                         tagLine: account.data.tagLine,
                         masteries: masteries.data.map((m) => ({

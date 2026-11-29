@@ -228,6 +228,29 @@ fn find_banner_name(
     }
 }
 
+fn resolve_crest_asset(
+    crest: u32,
+    prestige_crest: u32,
+    highest_rank: Option<&RankTier>,
+) -> (String, bool) {
+    let wants_ranked_crest = crest == 2 || (crest == 1 && prestige_crest == 0);
+    if wants_ranked_crest {
+        if let Some(rank) = highest_rank {
+            return (format!("{}_base.png", rank.tier().as_lowercase_str()), true);
+        }
+    }
+
+    let prestige_level = if prestige_crest == 0 {
+        1
+    } else {
+        prestige_crest
+    };
+    (
+        format!("prestige_crest_lvl_{:03}.png", prestige_level),
+        false,
+    )
+}
+
 pub struct SummonerTask;
 
 impl Task for SummonerTask {
@@ -267,26 +290,12 @@ impl Task for SummonerTask {
         profile_icon.resize_to_width(100);
 
         let profile_icon_size = profile_icon.dimensions();
-        let mut ranked_crest = false;
-
-        let crest = Asset::new(
-            AssetType::Crest,
-            if input.crest == 2 || input.crest == 1 && input.prestige_crest == 0 {
-                //Ranked one
-                ranked_crest = true;
-                format!(
-                    "{}_base.png",
-                    input
-                        .highest_rank
-                        .as_ref()
-                        .map(|rank| rank.tier().as_lowercase_str().to_string())
-                        .expect("User doesn't have a rank, but has ranked crest")
-                )
-            } else {
-                //pad number to 3 digits, so 1 becomes 001, 2 becomes 002, etc...
-                format!("prestige_crest_lvl_{:03}.png", input.prestige_crest)
-            },
+        let (crest_file, ranked_crest) = resolve_crest_asset(
+            input.crest,
+            input.prestige_crest,
+            input.highest_rank.as_ref(),
         );
+        let crest = Asset::new(AssetType::Crest, crest_file);
         debug!(crest = %crest.name, "selected summoner crest");
         let mut crest = Sprite::from_asset(&crest, 0, 0).await?;
 
@@ -431,25 +440,21 @@ impl Task for SummonerTask {
                             .child(profile_icon.y(if ranked_crest { 0 } else { 6 }))
                             .child(crest)
                             .child_if(
-                                if ranked_crest
-                                    && input.highest_rank.clone().unwrap().tier() < &Tier::Master
-                                {
-                                    Some(
+                                input
+                                    .highest_rank
+                                    .as_ref()
+                                    .filter(|rank| ranked_crest && rank.tier() < &Tier::Master)
+                                    .map(|rank| {
                                         Container::new()
                                             .size(profile_icon_size)
                                             .justify(JustifyContent::Center)
                                             .child(
-                                                Label::new(
-                                                    input.highest_rank.unwrap().rank().as_str(),
-                                                )
-                                                .bold()
-                                                .size(20)
-                                                .y(-7),
-                                            ),
-                                    )
-                                } else {
-                                    None
-                                },
+                                                Label::new(rank.rank().as_str())
+                                                    .bold()
+                                                    .size(20)
+                                                    .y(-7),
+                                            )
+                                    }),
                             ),
                     )
                     .child(
@@ -588,5 +593,21 @@ mod test {
         assert_eq!(banner, super::DEFAULT_BANNER);
 
         let _ = std::fs::remove_dir_all(&cache_dir);
+    }
+
+    #[test]
+    fn test_resolve_crest_asset_falls_back_when_unranked() {
+        assert_eq!(
+            super::resolve_crest_asset(2, 50, None),
+            ("prestige_crest_lvl_050.png".to_string(), false)
+        );
+        assert_eq!(
+            super::resolve_crest_asset(1, 0, None),
+            ("prestige_crest_lvl_001.png".to_string(), false)
+        );
+        assert_eq!(
+            super::resolve_crest_asset(2, 0, None),
+            ("prestige_crest_lvl_001.png".to_string(), false)
+        );
     }
 }
