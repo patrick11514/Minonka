@@ -278,5 +278,12 @@ export default o({
     tagsCommand: o({
         title: _,
         description: _
+    }),
+    live: o({
+        title: _,
+        description: _,
+        obsTip: _,
+        openOverlay: _,
+        customizeOverlay: _
     })
 });

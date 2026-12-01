@@ -315,5 +315,12 @@ export default template.parse({
     tagsCommand: {
         title: 'Herní odznaky (Tagy)',
         description: 'Seznam všech dostupných odznaků a podmínek pro jejich získání:'
+    },
+    live: {
+        title: 'Živý stream overlay pro %1',
+        description: 'Zkopíruj tuto URL do OBS Browser Source:',
+        obsTip: 'Průhledné pozadí a automatické obnovování jsou zapnuté automaticky. Vzhled, režim a poslední hry si můžeš doladit ve webovém konfigurátoru.',
+        openOverlay: 'Otevřít živý overlay',
+        customizeOverlay: 'Upravit v konfigurátoru'
     }
 } satisfies z.infer<typeof template>);
