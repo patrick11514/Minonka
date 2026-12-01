@@ -97,6 +97,70 @@ test('WebServer routes and page rendering', async (t) => {
         assert.deepStrictEqual(json, { status: 'ok' });
     });
 
+    await t.test(
+        'GET /live returns configurator page with SAMEORIGIN framing',
+        async () => {
+            const res = await fetch(`${baseUrl}/live?name=patrick115&tag=Czech`);
+            assert.strictEqual(res.status, 200);
+            assert.strictEqual(res.headers.get('x-frame-options'), 'SAMEORIGIN');
+            const html = await res.text();
+            assert.ok(html.includes('Minonka Live Stream Overlay'));
+            assert.ok(html.includes('value="patrick115"'));
+            assert.ok(html.includes('value="Czech"'));
+        }
+    );
+
+    await t.test('GET /live overlay routes render transparent HTML overlay', async () => {
+        const resRegion = await fetch(
+            `${baseUrl}/live/eun1/patrick115/Czech?mode=profile&style=clean&games=5`
+        );
+        assert.strictEqual(resRegion.status, 200);
+        assert.strictEqual(resRegion.headers.get('x-frame-options'), 'SAMEORIGIN');
+        const htmlRegion = await resRegion.text();
+        assert.ok(htmlRegion.includes('data-style="clean"'));
+        assert.ok(htmlRegion.includes('"region":"EUN1"'));
+        assert.ok(htmlRegion.includes('"mode":"profile"'));
+
+        const resNoRegion = await fetch(`${baseUrl}/live/patrick115/Czech`);
+        assert.strictEqual(resNoRegion.status, 200);
+
+        const resFragment = await fetch(`${baseUrl}/live/patrick115`);
+        assert.strictEqual(resFragment.status, 200);
+        const htmlFragment = await resFragment.text();
+        assert.ok(htmlFragment.includes('"tagLine":null'));
+
+        const resBadRegion = await fetch(`${baseUrl}/live/nope/patrick115/Czech`);
+        assert.strictEqual(resBadRegion.status, 400);
+    });
+
+    await t.test(
+        'GET /assets/* serves allowlisted PNGs and rejects invalid requests',
+        async () => {
+            const resRank = await fetch(`${baseUrl}/assets/rank/gold.png`);
+            assert.strictEqual(resRank.status, 200);
+            assert.strictEqual(resRank.headers.get('content-type'), 'image/png');
+
+            const resBadRank = await fetch(
+                `${baseUrl}/assets/rank/../../package.json.png`
+            );
+            assert.strictEqual(resBadRank.status, 404);
+
+            const resStreak = await fetch(`${baseUrl}/assets/other/winstreak.png`);
+            assert.strictEqual(resStreak.status, 200);
+            assert.strictEqual(resStreak.headers.get('content-type'), 'image/png');
+
+            const resDisallowedOther = await fetch(
+                `${baseUrl}/assets/other/background.png`
+            );
+            assert.strictEqual(resDisallowedOther.status, 404);
+
+            const resBadIcon = await fetch(
+                `${baseUrl}/assets/profileicon/notanumber.png`
+            );
+            assert.strictEqual(resBadIcon.status, 400);
+        }
+    );
+
     await t.test('close server', async () => {
         await new Promise<void>((resolve, reject) => {
             server.close((err) => (err ? reject(err) : resolve()));

@@ -316,5 +316,12 @@ export default template.parse({
         title: 'Performance Badges (Tags)',
         description:
             'List of all available match performance badges and their requirements:'
+    },
+    live: {
+        title: 'Live Stream Overlay for %1',
+        description: 'Copy this URL into an OBS Browser Source:',
+        obsTip: 'Transparency and auto-refresh are enabled automatically. You can fine-tune themes, modes, and recent games in the web configurator.',
+        openOverlay: 'Open Live Overlay',
+        customizeOverlay: 'Customize in Web Configurator'
     }
 } satisfies z.infer<typeof template>);
