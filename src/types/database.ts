@@ -19,13 +19,6 @@ export interface Account {
     tagLine: string;
 }
 
-export interface Emoji {
-    emoji_id: string;
-    guild: string;
-    id: Generated<number>;
-    name: string;
-}
-
 export interface InMemory {
     key: string;
     value: string;
@@ -87,7 +80,6 @@ export interface UserSettings {
 export interface DB {
     account: Account;
     duo_match: DuoMatch;
-    emoji: Emoji;
     in_memory: InMemory;
     lp: Lp;
     match_lp: MatchLp;

@@ -93,7 +93,7 @@ export default class Mastery extends AccountCommand {
 
         const options = await filteredMasteries.asyncMap(async (mastery) => {
             const champion = champions.get(Number(mastery.championId));
-            const emoji = await process.emoji.getEmoji('champion', champion?.id ?? '');
+            const emoji = await process.emoji.getEmoji(champion?.id ?? '');
             if (!emoji) return null;
 
             return {
@@ -292,15 +292,12 @@ export default class Mastery extends AccountCommand {
 
         if (!champions) return;
         const champion = champions.get(championId)!;
-        const championEmoji = await process.emoji.getEmoji('champion', champion.id);
+        const championEmoji = await process.emoji.getEmoji(champion.id);
 
         const date = new Date(Number(championData.data.lastPlayTime));
 
         const lvl = championData.data.championLevel;
-        const mastery = await process.emoji.getEmoji(
-            'misc',
-            `mastery${lvl > 10 ? 10 : lvl}`
-        );
+        const mastery = await process.emoji.getEmoji(`mastery${lvl > 10 ? 10 : lvl}`);
 
         const locale = discordLocaleToJSLocale(interaction.locale);
         const intl = Intl.NumberFormat(locale);
