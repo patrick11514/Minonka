@@ -223,6 +223,8 @@ export default class Mastery extends AccountCommand {
             return;
         }
 
+        await interaction.deferUpdate();
+
         //now see what was selected
         const selected = interaction.values[0];
 
@@ -239,7 +241,7 @@ export default class Mastery extends AccountCommand {
             const masteries = await api[data.region].mastery.byPuuid(data.puuid);
 
             if (!masteries.status) {
-                await interaction.reply({
+                await interaction.followUp({
                     flags: MessageFlags.Ephemeral,
                     content: formatErrorResponse(lang, masteries)
                 });
@@ -254,17 +256,16 @@ export default class Mastery extends AccountCommand {
             );
 
             if (!row) {
-                await interaction.reply({
+                await interaction.followUp({
                     flags: MessageFlags.Ephemeral,
                     content: lang.genericError
                 });
                 return;
             }
 
-            await interaction.message.edit({
+            await interaction.editReply({
                 components: [row]
             });
-            await interaction.deferUpdate();
 
             await memory.set(key, data);
             return;
@@ -279,7 +280,7 @@ export default class Mastery extends AccountCommand {
         );
 
         if (!championData.status) {
-            await interaction.reply({
+            await interaction.followUp({
                 flags: MessageFlags.Ephemeral,
                 content: formatErrorResponse(lang, championData)
             });
@@ -307,10 +308,8 @@ export default class Mastery extends AccountCommand {
 **${lang.mastery.points}**: ${intl.format(championData.data.championPoints)}
 **${lang.mastery.lastPlayed}**: ${date.toLocaleDateString(locale)} ${lang.mastery.atTime} ${date.toLocaleTimeString(locale)}`;
 
-        await interaction.message.edit({
+        await interaction.editReply({
             content: data.header + message
         });
-
-        await interaction.deferUpdate();
     }
 }
