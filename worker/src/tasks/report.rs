@@ -312,7 +312,7 @@ impl Task for ReportTask {
             0.0
         };
 
-        let total_cs = player.total_minions_killed;
+        let total_cs = player.total_cs();
         let cs_per_min = if input.game_duration > 0 {
             (total_cs as f32) / (input.game_duration as f32 / 60.0)
         } else {
