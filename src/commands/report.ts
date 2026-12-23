@@ -382,6 +382,7 @@ export async function generateReport(
             totalDamageDealtToChampions: participant.totalDamageDealtToChampions,
             totalDamageTaken: participant.totalDamageTaken ?? 0,
             totalMinionsKilled: participant.totalMinionsKilled,
+            neutralMinionsKilled: participant.neutralMinionsKilled ?? 0,
             visionScore: participant.visionScore,
             wardsPlaced: participant.wardsPlaced ?? 0,
             wardsKilled: participant.wardsKilled ?? 0,

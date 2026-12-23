@@ -114,6 +114,8 @@ pub struct MatchParticipantInput {
     #[serde(default)]
     pub total_damage_taken: u32,
     pub total_minions_killed: u32,
+    #[serde(default)]
+    pub neutral_minions_killed: u32,
     pub vision_score: u32,
     #[serde(default)]
     pub wards_placed: u32,
@@ -126,6 +128,13 @@ pub struct MatchParticipantInput {
     #[serde(default)]
     #[cfg_attr(feature = "export-ts", ts(optional))]
     pub tags: Option<Vec<crate::tasks::report::PlayerTagInput>>,
+}
+
+impl MatchParticipantInput {
+    pub fn total_cs(&self) -> u32 {
+        self.total_minions_killed
+            .saturating_add(self.neutral_minions_killed)
+    }
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, TS)]
@@ -393,7 +402,7 @@ impl RenderContext {
         .await;
 
         let stats = try_join_all(vec![
-            self.render_stat(Stat::Minions, player.total_minions_killed),
+            self.render_stat(Stat::Minions, player.total_cs()),
             self.render_stat(Stat::Damage, player.total_damage_dealt_to_champions),
             self.render_stat(Stat::Golds, player.gold_earned),
         ])
@@ -869,5 +878,40 @@ mod test {
         } else {
             panic!("Expected Render outcome");
         }
+    }
+
+    #[test]
+    fn test_total_cs_includes_jungle_camps() {
+        let payload = std::fs::read_to_string("test_files/match_solo_loss.json")
+            .expect("Failed to read match_solo_loss.json");
+        let input: super::MatchTaskInput =
+            serde_json::from_str(&payload).expect("Failed to parse input JSON");
+
+        let jungler = input
+            .info
+            .participants
+            .iter()
+            .find(|p| p.neutral_minions_killed > 0)
+            .expect("Expected a participant with jungle camps");
+
+        assert_eq!(
+            jungler.total_cs(),
+            jungler.total_minions_killed + jungler.neutral_minions_killed
+        );
+        assert!(jungler.total_cs() > jungler.total_minions_killed);
+    }
+
+    #[test]
+    fn test_neutral_minions_killed_defaults_to_zero() {
+        let payload = std::fs::read_to_string("test_files/report.json")
+            .expect("Failed to read report.json");
+        let input: crate::tasks::report::ReportTaskInput =
+            serde_json::from_str(&payload).expect("Failed to parse report.json");
+
+        assert_eq!(input.participant.neutral_minions_killed, 0);
+        assert_eq!(
+            input.participant.total_cs(),
+            input.participant.total_minions_killed
+        );
     }
 }
